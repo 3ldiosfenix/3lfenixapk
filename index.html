@@ -1,154 +1,1156 @@
-<!-- PESTAÑA DELIVERY -->
-<section id="tab-delivery" class="space-y-4 hidden">
-    <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 transition-colors duration-300">
-        <div class="flex items-center justify-between mb-3 gap-2">
-            <h2 id="delivery-form-title" class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider flex items-center">
-                <i class="fa-solid fa-motorcycle text-emerald-500 mr-1.5"></i> Registro de Turnos &amp; Pagos
-            </h2>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="repeatLastDeliveryShift()" class="bg-slate-100 dark:bg-slate-700 hover:bg-emerald-500/20 text-slate-700 dark:text-slate-200 hover:text-emerald-400 text-[10px] font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
-                    <i class="fa-solid fa-rotate-left"></i> Repetir último
-                </button>
-                <button type="button" onclick="clearDeliveryTipsAndBonus()" class="bg-slate-100 dark:bg-slate-700 hover:bg-amber-500/20 text-slate-600 dark:text-slate-300 hover:text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
-                    Limpiar prop/bono
-                </button>
-            </div>
-        </div>
+<!DOCTYPE html>
+<html lang="es" id="html-root" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mis Finanzas - 3ldiosfenix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        .calc-key {
+            background: rgba(30, 41, 59, 0.95);
+            color: #f8fafc;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 0.85rem 0.5rem;
+            border-radius: 0.85rem;
+            border: 1px solid rgba(51, 65, 85, 0.8);
+            transition: transform 0.08s ease, background-color 0.15s ease;
+        }
+        .calc-key:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 selection:bg-emerald-500 selection:text-white">
 
-        <form id="delivery-form" onsubmit="saveDeliveryShift(event)" class="space-y-3">
-            <input type="hidden" id="del-edit-id" value="">
-            <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Plataforma</label>
-                    <select id="del-platform" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none"></select>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Fecha</label>
-                    <input type="date" id="del-date" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
-                </div>
-            </div>
+    <!-- Contenedor de notificaciones Toast -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col items-center gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
-            <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Base / Pago (S/)</label>
-                    <input type="number" step="0.01" id="del-base" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Kilómetros (km)</label>
-                    <input type="number" step="0.1" id="del-km" placeholder="0.0" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Propina (S/)</label>
-                    <input type="number" step="0.01" id="del-tips" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Bono (S/)</label>
-                    <input type="number" step="0.01" id="del-bonus" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
-                </div>
-            </div>
-
-            <div class="flex gap-2 pt-1">
-                <button id="del-submit-btn" type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">
-                    Guardar Registro de Turno
-                </button>
-                <button id="del-cancel-btn" type="button" onclick="cancelDeliveryEdit()" class="hidden px-4 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs transition">
-                    Cancelar
-                </button>
-            </div>
-        </form>
+    <!-- Banner sin conexión -->
+    <div id="offline-banner" class="hidden bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center py-1.5 px-3 sticky top-0 z-[900]">
+        <i class="fa-solid fa-wifi-slash mr-1"></i> Modo sin conexión — Los cambios se guardan localmente y sincronizarán al reconectar.
     </div>
 
-    <!-- LIQUIDACIÓN SEMANAL (CORREO + CAPTURA) -->
-    <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 transition-colors duration-300">
-        <div class="flex items-center justify-between mb-3 gap-2">
-            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider flex items-center">
-                <i class="fa-solid fa-envelope-open-text text-cyan-400 mr-1.5"></i> Liquidación Semanal (Correo)
-            </h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
-                Captura + Montos
-            </span>
-        </div>
-
-        <form id="email-settlement-form" onsubmit="saveWeeklyEmailSettlement(event)" class="space-y-3">
-            <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Semana / Rango</label>
-                    <input type="text" id="settle-week-label" placeholder="Ej. Sem 47 (16-11 al 22-11)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+    <!-- PANTALLA DE AUTENTICACIÓN -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950 text-white">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">
+                    <i class="fa-solid fa-wallet"></i>
                 </div>
+                <h1 class="text-xl font-black tracking-tight">Mis Finanzas</h1>
+                <p id="auth-subtitle" class="text-xs text-slate-400">Control personal, delivery y moto</p>
+            </div>
+
+            <div id="auth-error" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs p-3 rounded-xl"></div>
+            <div id="auth-success" class="hidden bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs p-3 rounded-xl"></div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                <div id="name-field" class="hidden">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre</label>
+                    <input type="text" id="auth-name" placeholder="Tu nombre" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none focus:border-emerald-500">
+                </div>
+
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Fecha registro</label>
-                    <input type="date" id="settle-date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Correo electrónico</label>
+                    <input type="email" id="auth-email" required placeholder="correo@ejemplo.com" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Contraseña</label>
+                    <div class="relative">
+                        <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-10 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none focus:border-emerald-500">
+                        <button type="button" onclick="togglePasswordVisibility('auth-password', 'auth-pass-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                            <i id="auth-pass-eye" class="fa-solid fa-eye-slash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="handleForgotPassword()" class="text-[11px] text-emerald-400 hover:underline font-semibold">
+                        ¿Olvidaste tu contraseña?
+                    </button>
+                </div>
+
+                <button id="auth-btn" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="text-center pt-1">
+                <button type="button" id="auth-switch" onclick="toggleAuthMode(event)" class="text-xs text-slate-400 hover:text-emerald-400 font-semibold transition">
+                    ¿No tienes cuenta? Regístrate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="app-screen" class="hidden max-w-md mx-auto min-h-screen flex flex-col pb-24">
+
+        <!-- ENCABEZADO SUPERIOR -->
+        <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between transition-colors duration-300">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" onclick="switchTab('dashboard')" class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm shadow shrink-0">
+                    <i class="fa-solid fa-coins"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 id="app-brand-name" class="font-black text-sm text-slate-900 dark:text-white truncate">Mis Finanzas</h1>
+                    <p id="user-display-name" class="text-[10px] text-slate-400 truncate">Usuario</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="toggleCalcModal()" title="Calculadora" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs transition">
+                    <i class="fa-solid fa-calculator"></i>
+                </button>
+                <button type="button" onclick="toggleDarkMode()" title="Cambiar tema" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 flex items-center justify-center text-xs transition">
+                    <i id="theme-toggle-icon" class="fa-solid fa-sun text-amber-400"></i>
+                </button>
+
+                <div class="relative">
+                    <button type="button" onclick="toggleMenuDropdown()" class="h-8 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 text-xs font-bold transition">
+                        <i class="fa-solid fa-bars"></i>
+                        <i id="menu-chevron" class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"></i>
+                    </button>
+
+                    <div id="header-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl py-1.5 z-50 text-xs">
+                        <button type="button" onclick="toggleMenuDropdown(); switchTab('delivery');" class="w-full px-3.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 font-semibold">
+                            <i class="fa-solid fa-motorcycle text-emerald-500 w-4 text-center"></i> Delivery &amp; Correo
+                        </button>
+                        <button type="button" onclick="toggleMenuDropdown(); switchTab('moto');" class="w-full px-3.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 font-semibold">
+                            <i class="fa-solid fa-wrench text-amber-400 w-4 text-center"></i> Mi Moto
+                        </button>
+                        <button type="button" onclick="toggleMenuDropdown(); switchTab('gallery');" class="w-full px-3.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 font-semibold">
+                            <i class="fa-solid fa-images text-cyan-400 w-4 text-center"></i> Galería / Capturas
+                        </button>
+                        <button type="button" onclick="toggleMenuDropdown(); switchTab('tasks');" class="w-full px-3.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 font-semibold">
+                            <i class="fa-solid fa-list-check text-violet-400 w-4 text-center"></i> Notas y Tareas
+                        </button>
+                        <button type="button" onclick="toggleMenuDropdown(); installPWA();" class="w-full px-3.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 font-semibold">
+                            <i class="fa-solid fa-download text-blue-400 w-4 text-center"></i> Instalar App
+                        </button>
+                        <button type="button" onclick="toggleMenuDropdown(); toggleSettingsModal();" class="w-full px-3.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 font-semibold">
+                            <i class="fa-solid fa-gear text-slate-400 w-4 text-center"></i> Configuración
+                        </button>
+                        <button type="button" id="admin-menu-btn" onclick="toggleMenuDropdown(); openAdminModal();" class="hidden w-full px-3.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 font-bold text-amber-400">
+                            <i class="fa-solid fa-shield-halved w-4 text-center"></i> Panel Admin
+                        </button>
+                        <div class="border-t border-slate-200 dark:border-slate-800 my-1"></div>
+                        <button type="button" onclick="logout()" class="w-full px-3.5 py-2 text-left hover:bg-rose-500/10 text-rose-500 flex items-center gap-2.5 font-bold">
+                            <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Cerrar Sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- AVISO GLOBAL -->
+        <div id="global-announcement-banner" class="hidden mx-4 mt-3 bg-amber-500/15 border border-amber-500/35 text-amber-300 px-3.5 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-bullhorn text-amber-400 shrink-0"></i>
+            <span id="global-announcement-text"></span>
+        </div>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 px-4 pt-4 space-y-4">
+
+            <!-- PESTAÑA DASHBOARD -->
+            <section id="tab-dashboard" class="space-y-4">
+                <!-- Filtros de periodo y categoría -->
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="time-filter" onchange="renderUI()" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-[11px] font-bold text-slate-700 dark:text-slate-200 outline-none">
+                        <option value="week">Esta Semana</option>
+                        <option value="week-prev-1">Semana Anterior</option>
+                        <option value="week-prev-2">Hace 2 Semanas</option>
+                        <option value="month">Este Mes</option>
+                        <option value="month-prev-1">Mes Anterior</option>
+                        <option value="month-2026-10">📅 Octubre 2026</option>
+                        <option value="month-2026-09">📅 Septiembre 2026</option>
+                        <option value="all">Todo el Historial</option>
+                    </select>
+
+                    <select id="category-filter" onchange="renderUI()" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-[11px] font-bold text-slate-700 dark:text-slate-200 outline-none">
+                        <option value="all">🔍 Todas las Categorías</option>
+                    </select>
+                </div>
+
+                <!-- Tarjeta de Balance -->
+                <div id="balance-card" class="bg-emerald-600 text-white p-4 rounded-3xl shadow-lg space-y-3 select-none transition-colors duration-300">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p id="balance-label" class="text-[10px] font-black uppercase tracking-wider text-white/85 truncate">BALANCE DE ESTA SEMANA</p>
+                            <p id="balance-date-range" class="text-[10px] text-white/75 font-semibold"></p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="stepBalancePeriod(-1)" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button type="button" onclick="toggleBalanceVisibility()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs transition">
+                                <i id="toggle-eye-icon" class="fa-solid fa-eye-slash"></i>
+                            </button>
+                            <button type="button" onclick="stepBalancePeriod(1)" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-center py-1">
+                        <p id="total-balance" class="text-3xl font-black tracking-tight">S/ *****</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1 border-t border-white/15">
+                        <div class="bg-black/15 rounded-2xl p-2.5 text-center">
+                            <p class="text-[10px] uppercase font-bold text-white/75">Ingresos</p>
+                            <p id="total-income" class="text-xs font-black mt-0.5">S/ *****</p>
+                        </div>
+                        <div class="bg-black/15 rounded-2xl p-2.5 text-center">
+                            <p class="text-[10px] uppercase font-bold text-white/75">Gastos</p>
+                            <p id="total-expense" class="text-xs font-black mt-0.5">S/ *****</p>
+                        </div>
+                    </div>
+
+                    <div id="balance-period-dots" class="flex items-center justify-center gap-1.5 pt-1"></div>
+                </div>
+
+                <!-- Resumen de Hoy -->
+                <div class="bg-white dark:bg-slate-800 p-3.5 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-2.5 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-day text-emerald-500"></i> Resumen de Hoy <span id="today-date-label" class="text-[10px] text-slate-400 font-semibold"></span>
+                        </span>
+                        <span id="today-km-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400">0.0 km</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-50 dark:bg-slate-900 p-2 rounded-2xl">
+                            <p class="text-[9px] uppercase font-bold text-slate-400">Ingreso Hoy</p>
+                            <p id="today-income" class="text-xs font-black text-emerald-600 dark:text-emerald-400 mt-0.5">S/ *****</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-900 p-2 rounded-2xl">
+                            <p class="text-[9px] uppercase font-bold text-slate-400">Gasto Hoy</p>
+                            <p id="today-expense" class="text-xs font-black text-rose-500 dark:text-rose-400 mt-0.5">S/ *****</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-900 p-2 rounded-2xl">
+                            <p class="text-[9px] uppercase font-bold text-slate-400">Neto Hoy</p>
+                            <p id="today-net" class="text-xs font-black text-cyan-600 dark:text-cyan-400 mt-0.5">S/ *****</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget Delivery & Rendimiento -->
+                <div class="bg-slate-900 text-white p-4 rounded-3xl border border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-motorcycle"></i> Delivery &amp; Rendimiento
+                            </h3>
+                            <p id="delivery-widget-date-range" class="text-[10px] text-slate-400"></p>
+                        </div>
+                        <button type="button" onclick="switchTab('delivery')" class="text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-xl transition">
+                            Abrir Delivery
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl">
+                            <p class="text-[9px] uppercase text-slate-400 font-bold">Bruto Delivery</p>
+                            <p id="widget-delivery-total" class="text-xs font-black text-emerald-400 mt-0.5">S/ 0.00</p>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl">
+                            <p class="text-[9px] uppercase text-slate-400 font-bold">Combustible</p>
+                            <p id="widget-fuel-total" class="text-xs font-black text-amber-400 mt-0.5">S/ 0.00</p>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl">
+                            <p class="text-[9px] uppercase text-slate-400 font-bold">Neto Estimado</p>
+                            <p id="widget-net-delivery" class="text-[11px] font-black text-cyan-400 mt-0.5">S/ 0.00</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[10px] text-slate-300 bg-slate-950/60 px-3 py-2 rounded-2xl border border-slate-800/80">
+                        <span>Distancia: <b id="widget-km-total" class="text-white">0.0 km</b></span>
+                        <span>Bruto/km: <b id="widget-gross-per-km" class="text-emerald-400">S/ 0.00</b></span>
+                        <span>Neto/km: <b id="widget-net-per-km" class="text-cyan-400">S/ 0.00</b></span>
+                    </div>
+                </div>
+
+                <!-- Asistente por Voz -->
+                <div class="bg-white dark:bg-slate-800 p-3.5 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 flex items-center justify-between gap-3 transition-colors duration-300">
+                    <button type="button" onclick="startMasterVoiceAssistant()" class="flex items-center gap-3 text-left flex-1 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 flex items-center justify-center shrink-0">
+                            <i id="voice-mic-icon" class="fa-solid fa-microphone"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Registro Rápido por Voz</p>
+                            <p id="voice-subtext" class="text-[10px] text-slate-400 truncate">Toca el micro y habla</p>
+                        </div>
+                    </button>
+                    <button type="button" onclick="toggleVoiceHelp()" class="text-slate-400 hover:text-emerald-500 text-xs px-2 py-1">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+                </div>
+                <div id="voice-help-box" class="hidden bg-slate-900 text-slate-300 p-3 rounded-2xl border border-slate-800 text-[11px] space-y-1">
+                    <p class="font-bold text-emerald-400">Ejemplos por voz:</p>
+                    <p>• "Gasté 15 soles en alimentación"</p>
+                    <p>• "Gané 45 soles de ingreso"</p>
+                    <p>• "Crear categoría Mascotas"</p>
+                </div>
+
+                <!-- Notas Rápidas / Pendientes -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i class="fa-solid fa-note-sticky text-amber-400"></i> Pendientes Rápidos
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <span id="dashboard-notes-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">0 pendientes</span>
+                            <button type="button" id="dashboard-clear-done-btn" onclick="deleteCompletedTasks()" class="hidden text-[10px] font-bold text-rose-400 hover:underline">
+                                Limpiar hechas
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <select id="quick-note-color" class="px-2 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold outline-none">
+                            <option value="#F59E0B">🟡</option>
+                            <option value="#EF4444">🔴</option>
+                            <option value="#3B82F6">🔵</option>
+                            <option value="#10B981">🟢</option>
+                            <option value="#8B5CF6">🟣</option>
+                        </select>
+                        <input type="text" id="quick-note-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickNoteFromDashboard();}" placeholder="Anota un pendiente rápido..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                        <button type="button" onclick="addQuickNoteFromDashboard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition shrink-0">
+                            Añadir
+                        </button>
+                    </div>
+
+                    <div id="dashboard-notes-list" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Deudas -->
+                <div class="bg-slate-900 text-white p-4 rounded-3xl border border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase text-amber-400">Deudas Pendientes</p>
+                            <p id="total-debt-amount" class="text-lg font-black text-white">S/ 0.00</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="toggle-debts-btn" onclick="toggleAllDebtsView()" class="text-[10px] font-bold text-slate-300 hover:text-white px-2 py-1 rounded-lg bg-slate-800">
+                                Ver todos
+                            </button>
+                            <button type="button" onclick="addQuickDebt()" class="w-7 h-7 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 flex items-center justify-center font-black text-xs transition">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="debtors-list" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Metas de Ahorro -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i class="fa-solid fa-piggy-bank text-emerald-500"></i> Metas de Ahorro
+                        </h3>
+                        <button type="button" onclick="addQuickGoal()" class="text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-xl transition">
+                            + Nueva Meta
+                        </button>
+                    </div>
+                    <div id="savings-goals-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Gráficos -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Gasto Diario del Período</h3>
+                    <div class="h-40"><canvas id="dailyTrendChart"></canvas></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Ingresos vs Gastos Mensuales</h3>
+                        <span id="chart-year-label" class="text-[10px] font-bold text-slate-400">2026</span>
+                    </div>
+                    <div class="h-44"><canvas id="financialBarChart"></canvas></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Gastos por Categoría y Presupuesto</h3>
+                    <div class="h-44 flex items-center justify-center"><canvas id="categoryChart"></canvas></div>
+                    <div id="category-custom-legend" class="space-y-1.5 pt-1"></div>
+                </div>
+
+                <!-- Movimientos Recientes -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-2.5 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Movimientos del Período</h3>
+                        <button type="button" onclick="switchTab('history')" class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+                            Ver historial completo
+                        </button>
+                    </div>
+                    <div id="dashboard-recent-list" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA NUEVO / EDITAR REGISTRO -->
+            <section id="tab-add" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <h2 id="form-title" class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">NUEVO REGISTRO</h2>
+
+                    <form id="transaction-form" class="space-y-3">
+                        <input type="hidden" id="tx-edit-id" value="">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="btn-type-expense" onclick="setTxType('expense')" class="py-2.5 rounded-xl text-xs font-bold border border-red-500 text-red-500 bg-red-50 dark:bg-red-950/40 transition">
+                                Gasto (-)
+                            </button>
+                            <button type="button" id="btn-type-income" onclick="setTxType('income')" class="py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-400 transition">
+                                Ingreso (+)
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Monto (S/)</label>
+                                <input type="number" step="0.01" id="tx-amount" required placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Fecha</label>
+                                <input type="date" id="tx-date" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Categoría</label>
+                            <select id="tx-category" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none"></select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Descripción</label>
+                            <input type="text" id="tx-description" placeholder="Ej. Gasolina, almuerzo, Yape..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">Comprobante / Foto (opcional)</label>
+                            <div id="photo-upload-box">
+                                <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/70 hover:border-emerald-500 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer transition">
+                                    <i class="fa-solid fa-camera text-emerald-500"></i>
+                                    <span>Adjuntar foto o captura</span>
+                                    <input type="file" id="tx-photo-file" accept="image/*" onchange="previewTxPhoto(event)" class="hidden">
+                                </label>
+                            </div>
+                            <div id="photo-preview-container" class="hidden mt-2 relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+                                <img id="photo-preview-img" src="" alt="Vista previa" class="w-full max-h-48 object-contain">
+                                <button type="button" onclick="removeTxPhoto()" class="absolute top-2 right-2 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow">
+                                    Quitar foto
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 pt-1">
+                            <button id="form-submit-btn" type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">
+                                Guardar Transacción
+                            </button>
+                            <button id="form-cancel-btn" type="button" onclick="cancelEdit()" class="hidden px-4 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs transition">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- PESTAÑA HISTORIAL -->
+            <section id="tab-history" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Historial de Movimientos</h2>
+                        <span id="history-count" class="text-[10px] font-bold text-slate-400">0 registros</span>
+                    </div>
+
+                    <div class="relative">
+                        <input type="text" id="history-search-input" oninput="renderUI()" placeholder="Buscar por descripción o categoría..." class="w-full pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                        <button type="button" id="clear-search-btn" onclick="clearHistorySearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div id="full-history-list" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA GALERÍA -->
+            <section id="tab-gallery" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i class="fa-solid fa-images text-cyan-400"></i> Comprobantes y Capturas
+                        </h2>
+                        <span id="gallery-count" class="text-[10px] font-bold text-slate-400">0 fotos</span>
+                    </div>
+                    <div id="gallery-grid" class="grid grid-cols-2 gap-2.5"></div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA DELIVERY -->
+            <section id="tab-delivery" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 transition-colors duration-300">
+                    <div class="flex items-center justify-between mb-3 gap-2">
+                        <h2 id="delivery-form-title" class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-motorcycle text-emerald-500 mr-1.5"></i> Registro de Turnos &amp; Pagos
+                        </h2>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="repeatLastDeliveryShift()" class="bg-slate-100 dark:bg-slate-700 hover:bg-emerald-500/20 text-slate-700 dark:text-slate-200 hover:text-emerald-400 text-[10px] font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> Repetir último
+                            </button>
+                            <button type="button" onclick="clearDeliveryTipsAndBonus()" class="bg-slate-100 dark:bg-slate-700 hover:bg-amber-500/20 text-slate-600 dark:text-slate-300 hover:text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
+                                Limpiar prop/bono
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="delivery-form" onsubmit="saveDeliveryShift(event)" class="space-y-3">
+                        <input type="hidden" id="del-edit-id" value="">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Plataforma</label>
+                                <select id="del-platform" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Fecha</label>
+                                <input type="date" id="del-date" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Base / Pago (S/)</label>
+                                <input type="number" step="0.01" id="del-base" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Kilómetros (km)</label>
+                                <input type="number" step="0.1" id="del-km" placeholder="0.0" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Propina (S/)</label>
+                                <input type="number" step="0.01" id="del-tips" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Bono (S/)</label>
+                                <input type="number" step="0.01" id="del-bonus" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 pt-1">
+                            <button id="del-submit-btn" type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">
+                                Guardar Registro de Turno
+                            </button>
+                            <button id="del-cancel-btn" type="button" onclick="cancelDeliveryEdit()" class="hidden px-4 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs transition">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- LIQUIDACIÓN SEMANAL (CORREO + CAPTURA) -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 transition-colors duration-300">
+                    <div class="flex items-center justify-between mb-3 gap-2">
+                        <h3 class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-envelope-open-text text-cyan-400 mr-1.5"></i> Liquidación Semanal (Correo)
+                        </h3>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+                            Captura + Montos
+                        </span>
+                    </div>
+
+                    <form id="email-settlement-form" onsubmit="saveWeeklyEmailSettlement(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Semana / Rango</label>
+                                <input type="text" id="settle-week-label" placeholder="Ej. Sem 47 (16-11 al 22-11)" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Fecha registro</label>
+                                <input type="date" id="settle-date" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Total a depositar (S/)</label>
+                                <input type="number" step="0.01" id="settle-deposit-amount" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Propina correo (S/)</label>
+                                <input type="number" step="0.01" id="settle-tips-amount" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Descuentos</label>
+                                <input type="number" step="0.01" id="settle-deductions-amount" placeholder="-15.60" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">IGV</label>
+                                <input type="number" step="0.01" id="settle-igv-amount" placeholder="0.00" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Detracción</label>
+                                <input type="number" step="0.01" id="settle-detraction-amount" placeholder="-47.51" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Captura del correo (opcional)</label>
+                            <div id="settle-photo-upload-box">
+                                <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/70 hover:border-cyan-400 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer transition">
+                                    <i class="fa-solid fa-camera text-cyan-400"></i>
+                                    <span>Subir captura de pantalla del correo</span>
+                                    <input type="file" id="settle-photo-file" accept="image/*" onchange="previewSettlementPhoto(event)" class="hidden">
+                                </label>
+                            </div>
+                            <div id="settle-photo-preview-container" class="hidden mt-2 relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+                                <img id="settle-photo-preview-img" src="" alt="Captura del correo" class="w-full max-h-48 object-contain">
+                                <button type="button" onclick="removeSettlementPhoto()" class="absolute top-2 right-2 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow transition">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Quitar captura
+                                </button>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none pt-0.5">
+                            <input type="checkbox" id="settle-add-to-balance" class="rounded border-slate-500 text-emerald-500 focus:ring-emerald-500">
+                            <span>Sumar <b>Total a depositar</b> como ingreso al balance (déjalo desmarcado si ya registraste los adelantos/turnos)</span>
+                        </label>
+
+                        <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">
+                            Guardar Liquidación del Correo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- HISTORIAL DE TURNOS Y LIQUIDACIONES -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 transition-colors duration-300">
+                    <div class="flex items-center justify-between mb-3 gap-2">
+                        <h3 class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider">Historial Delivery</h3>
+                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl text-[10px] font-bold">
+                            <button type="button" id="del-group-daily" onclick="setDeliveryGroup('daily')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition">Día</button>
+                            <button type="button" id="del-group-weekly" onclick="setDeliveryGroup('weekly')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Semana</button>
+                            <button type="button" id="del-group-monthly" onclick="setDeliveryGroup('monthly')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Mes</button>
+                        </div>
+                    </div>
+                    <div id="delivery-shifts-list" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA MI MOTO -->
+            <section id="tab-moto" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i class="fa-solid fa-motorcycle text-emerald-500"></i> Mi Motocicleta
+                        </h2>
+                        <span id="moto-km-status" class="text-[9px] font-bold px-2 py-0.5 rounded-full inline-block bg-slate-800 text-slate-300">Sin datos</span>
+                    </div>
+
+                    <div id="moto-main-photo-container" class="hidden rounded-2xl overflow-hidden border border-slate-700 bg-slate-950">
+                        <img id="moto-main-photo-img" src="" alt="Mi motocicleta" class="w-full max-h-48 object-cover">
+                    </div>
+                    <div id="moto-main-photo-actions" class="hidden flex justify-end">
+                        <button type="button" onclick="removeMotoMainPhoto()" class="text-[10px] font-bold text-rose-400 hover:underline">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Quitar foto principal
+                        </button>
+                    </div>
+                    <div id="moto-main-photo-upload">
+                        <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/70 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                            <i class="fa-solid fa-camera text-emerald-500"></i>
+                            <span>Subir foto de la moto</span>
+                            <input type="file" accept="image/*" onchange="uploadMotoMainPhoto(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Documentos -->
+                    <div class="grid grid-cols-1 gap-2.5 pt-1">
+                        <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">SOAT</span>
+                                <span id="soat-status-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full inline-block bg-slate-800 text-slate-400">Sin registrar</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <input type="date" id="moto-soat-date" onchange="saveMotoDocs()" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none">
+                                <div class="flex items-center gap-2">
+                                    <span id="soat-view-btn" class="hidden"></span>
+                                    <label class="text-[10px] font-bold bg-slate-200 dark:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer hover:bg-emerald-500/20">
+                                        Foto SOAT <input type="file" accept="image/*" onchange="uploadSoatPhoto(event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-slate-50 dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-1.5">
+                                <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Tarjeta Propiedad</span>
+                                <div class="flex items-center justify-between text-[10px]">
+                                    <span id="tarjeta-pdf-status" class="text-slate-400">Sin archivo</span>
+                                    <label class="font-bold text-emerald-500 cursor-pointer hover:underline">
+                                        PDF <input type="file" accept="application/pdf" onchange="uploadTarjetaPdf(event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-1.5">
+                                <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Datos Vehículo</span>
+                                <div class="flex items-center justify-between text-[10px]">
+                                    <span id="vehiculo-photo-status" class="text-slate-400">Sin foto</span>
+                                    <label class="font-bold text-cyan-400 cursor-pointer hover:underline">
+                                        Foto <input type="file" accept="image/*" onchange="uploadVehiculoPhoto(event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kilometraje y Mantenimiento -->
+                    <div class="bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-800 space-y-3">
+                        <p class="text-[11px] font-black uppercase tracking-wider text-amber-400">Control de Kilometraje</p>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[9px] uppercase text-slate-400 font-bold mb-1">Km Aceite</label>
+                                <div class="flex gap-1">
+                                    <input type="number" id="moto-km-aceite-input" placeholder="0" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold outline-none">
+                                    <button type="button" onclick="saveMotoKmAceite()" class="bg-emerald-600 px-2 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-check"></i></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] uppercase text-slate-400 font-bold mb-1">Km Integral</label>
+                                <div class="flex gap-1">
+                                    <input type="number" id="moto-km-afinamiento-input" placeholder="0" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold outline-none">
+                                    <button type="button" onclick="saveMotoKmAfinamiento()" class="bg-amber-500 text-slate-950 px-2 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-check"></i></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] uppercase text-slate-400 font-bold mb-1">Odómetro</label>
+                                <div class="flex gap-1">
+                                    <input type="number" id="moto-current-odometer-input" placeholder="0" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold outline-none">
+                                    <button type="button" onclick="saveMotoOdometer()" class="bg-cyan-600 px-2 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-check"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="moto-proximos-mantenimientos" class="hidden space-y-2.5 pt-2 border-t border-slate-800 text-xs">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="text-slate-300 font-semibold">Próx. Aceite (2,500 km):</span>
+                                <span id="prox-aceite" class="font-bold text-emerald-400 text-right">Sin definir</span>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] mb-1">
+                                    <span id="progress-label-aceite" class="text-slate-400"></span>
+                                    <span id="progress-pct-aceite" class="font-bold text-emerald-400">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                    <div id="progress-bar-aceite" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width:0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center gap-2 pt-1">
+                                <span class="text-slate-300 font-semibold">Próx. Integral (5,000 km):</span>
+                                <span id="prox-afinamiento" class="font-bold text-amber-400 text-right">Sin definir</span>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] mb-1">
+                                    <span id="progress-label-afinamiento" class="text-slate-400"></span>
+                                    <span id="progress-pct-afinamiento" class="font-bold text-amber-400">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                    <div id="progress-bar-afinamiento" class="bg-amber-400 h-full rounded-full transition-all duration-500" style="width:0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumen de Costos Moto -->
+                    <div class="bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] font-bold uppercase text-slate-400">Inversión Total Moto</span>
+                            <span id="moto-combined-total" class="text-sm font-black text-emerald-400">S/ 0.00</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center text-xs">
+                            <div class="bg-slate-950 p-2 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Servicios</p>
+                                <p id="moto-summary-services" class="font-extrabold text-cyan-400">S/ 0.00</p>
+                            </div>
+                            <div class="bg-slate-950 p-2 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Repuestos</p>
+                                <p id="moto-summary-spares" class="font-extrabold text-amber-400">S/ 0.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Servicios -->
+                    <div class="bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold">Historial de Servicios</p>
+                                <p id="moto-services-total" class="text-[10px] text-cyan-400 font-bold">S/ 0.00</p>
+                            </div>
+                            <button type="button" onclick="openServiceLogModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white text-[10px] font-bold px-3 py-1.5 rounded-xl transition">
+                                + Registrar Servicio
+                            </button>
+                        </div>
+                        <div id="moto-services-list" class="space-y-1.5"></div>
+                    </div>
+
+                    <!-- Repuestos -->
+                    <div class="bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold">Repuestos y Accesorios</p>
+                                <p id="moto-spares-total" class="text-[10px] text-amber-400 font-bold">S/ 0.00</p>
+                            </div>
+                            <button type="button" onclick="openMotoSpareModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-[10px] font-bold px-3 py-1.5 rounded-xl transition">
+                                + Añadir Repuesto
+                            </button>
+                        </div>
+                        <div id="moto-spares-list" class="space-y-1.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA TAREAS -->
+            <section id="tab-tasks" class="hidden space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 space-y-3 transition-colors duration-300">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Tareas y Pendientes</h2>
+                        <div id="delete-completed-container"></div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <select id="task-color-select" class="px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl text-xs font-bold outline-none">
+                            <option value="#3B82F6">Azul</option>
+                            <option value="#10B981">Verde</option>
+                            <option value="#F59E0B">Ámbar</option>
+                            <option value="#EF4444">Rojo</option>
+                            <option value="#8B5CF6">Morado</option>
+                        </select>
+                        <input type="text" id="new-task-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewTask();}" placeholder="Escribe una nueva tarea..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-semibold outline-none">
+                        <button type="button" onclick="addNewTask()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                            Agregar
+                        </button>
+                    </div>
+
+                    <div id="tasks-list-container" class="space-y-2"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BARRA INFERIOR DE NAVEGACIÓN -->
+        <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 transition-colors duration-300">
+            <div class="max-w-md mx-auto px-6 py-2.5 flex items-center justify-between relative">
+                <button type="button" id="nav-btn-dashboard" onclick="switchTab('dashboard')" class="flex flex-col items-center text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
+                    <i class="fa-solid fa-house text-base mb-0.5"></i>
+                    <span>Inicio</span>
+                </button>
+
+                <button type="button" onclick="switchTab('add')" class="-mt-7 w-13 h-13 w-12 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center text-lg transition">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+
+                <button type="button" id="nav-btn-history" onclick="switchTab('history')" class="flex flex-col items-center text-slate-400 text-[11px] font-semibold">
+                    <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i>
+                    <span>Historial</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- MODAL CALCULADORA -->
+    <div id="calc-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-slate-900 text-white border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-emerald-400"><i class="fa-solid fa-calculator mr-1.5"></i> Calculadora</span>
+                <button type="button" onclick="toggleCalcModal()" class="text-slate-400 hover:text-white text-sm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-right">
+                <div id="calc-history" class="text-[10px] text-slate-400 min-h-[14px] truncate"></div>
+                <div id="calc-display" class="text-2xl font-black text-white truncate">0</div>
+            </div>
+            <div id="calc-keypad" class="grid grid-cols-4 gap-2"></div>
+            <button type="button" onclick="sendCalcToForm()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold transition">
+                Usar monto en Transacción
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL VER IMAGEN -->
+    <div id="image-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeImageModal()">
+        <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-3xl p-3 space-y-2" onclick="event.stopPropagation()">
+            <div class="flex justify-end">
+                <button type="button" onclick="closeImageModal()" class="text-slate-300 hover:text-white text-sm px-2 py-1">
+                    <i class="fa-solid fa-xmark"></i> Cerrar
+                </button>
+            </div>
+            <img id="modal-image-view" src="" alt="Vista ampliada" class="w-full max-h-[75vh] object-contain rounded-2xl bg-slate-950">
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIAL DE DEUDA -->
+    <div id="debt-history-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 text-white border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="debt-modal-title" class="text-xs font-black text-amber-400 truncate">Historial de Deuda</h3>
+                <button type="button" onclick="closeDebtHistoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex justify-between items-center text-xs">
+                <span class="text-slate-400">Saldo actual:</span>
+                <span id="debt-modal-current" class="font-black text-amber-400 text-sm">S/ 0.00</span>
+            </div>
+            <div id="debt-history-list" class="space-y-2 overflow-y-auto custom-scroll flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CREAR META -->
+    <div id="goal-create-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-slate-900 text-white border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black uppercase tracking-wider text-emerald-400">Nueva Meta de Ahorro</h3>
+                <button type="button" onclick="closeGoalCreateModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre de la meta</label>
+                <input type="text" id="goal-create-title" placeholder="Ej. SOAT, Emergencia..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Monto objetivo (S/)</label>
+                <input type="number" step="0.01" id="goal-create-target" value="500" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white outline-none">
+            </div>
+            <button type="button" onclick="saveNewGoalModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold transition">
+                Crear Meta
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL ABONO A META -->
+    <div id="goal-contribution-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-slate-900 text-white border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="goal-contrib-modal-title" class="text-xs font-black text-emerald-400 truncate">Abonar a Meta</h3>
+                <button type="button" onclick="closeGoalContributionModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Monto (S/)</label>
+                <input type="number" step="0.01" id="goal-contrib-amount" placeholder="0.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white outline-none">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha y hora</label>
+                <input type="datetime-local" id="goal-contrib-datetime" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none">
+            </div>
+            <button type="button" onclick="saveGoalContributionModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold transition">
+                Guardar Abono
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL SERVICIO DE MOTO -->
+    <div id="service-log-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 text-white border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black uppercase tracking-wider text-cyan-400">Registrar Servicio de Moto</h3>
+                <button type="button" onclick="closeServiceLogModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="service-log-form" onsubmit="saveMaintenanceService(event)" class="space-y-3">
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Total a depositar (S/)</label>
-                    <input type="number" step="0.01" id="settle-deposit-amount" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Tipo de servicio</label>
+                    <select id="service-type" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none">
+                        <option value="oil">Cambio de Aceite (2,500 km)</option>
+                        <option value="full">Mantenimiento Integral (5,000 km)</option>
+                        <option value="both">Aceite + Mantenimiento Integral</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Kilometraje</label>
+                        <input type="number" step="1" id="service-km" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Costo (S/)</label>
+                        <input type="number" step="0.01" id="service-cost" placeholder="0.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white outline-none">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Propina correo (S/)</label>
-                    <input type="number" step="0.01" id="settle-tips-amount" placeholder="0.00" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha</label>
+                    <input type="date" id="service-date" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none">
                 </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nota (opcional)</label>
+                    <input type="text" id="service-note" placeholder="Ej. Aceite 10W-30, filtro, calibración..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none">
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="service-reset-base" checked class="rounded border-slate-600">
+                    <span>Actualizar base de kilometraje con este servicio</span>
+                </label>
+                <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white py-2.5 rounded-xl text-xs font-bold transition">
+                    Guardar Servicio
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL REPUESTO DE MOTO -->
+    <div id="moto-spare-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 text-white border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black uppercase tracking-wider text-amber-400">Añadir Repuesto</h3>
+                <button type="button" onclick="closeMotoSpareModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="moto-spare-form" onsubmit="saveMotoSpare(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Repuesto o accesorio</label>
+                    <input type="text" id="spare-name" required placeholder="Ej. Pastillas de freno, cadena..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Costo (S/)</label>
+                        <input type="number" step="0.01" id="spare-cost" required placeholder="0.00" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha</label>
+                        <input type="date" id="spare-date" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white outline-none">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 py-2.5 rounded-xl text-xs font-bold transition">
+                    Guardar Repuesto
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black uppercase tracking-wider">Configuración</h3>
+                <button type="button" onclick="toggleSettingsModal()" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre de la App</label>
+                <input type="text" id="setting-app-name" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold outline-none">
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-[10px] font-bold uppercase text-slate-400">Categorías y Presupuestos</p>
+                <div class="flex gap-2">
+                    <input type="color" id="new-category-color" value="#3B82F6" class="w-9 h-9 p-0.5 rounded-xl border border-slate-700 bg-transparent cursor-pointer">
+                    <input type="text" id="new-category-name" placeholder="Nueva categoría..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none">
+                    <button type="button" onclick="addCategory()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 rounded-xl text-xs font-bold">Añadir</button>
+                </div>
+                <div id="categories-management-list" class="space-y-2 max-h-48 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[10px] font-bold uppercase text-slate-400">Plataformas Delivery</p>
+                <div id="platforms-management-list" class="space-y-1.5"></div>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Descuentos</label>
-                    <input type="number" step="0.01" id="settle-deductions-amount" placeholder="-15.60" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">IGV</label>
-                    <input type="number" step="0.01" id="settle-igv-amount" placeholder="0.00" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Detracción</label>
-                    <input type="number" step="0.01" id="settle-detraction-amount" placeholder="-47.51" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 dark:text-white rounded-xl text-xs font-bold outline-none">
-                </div>
+                <button type="button" onclick="exportCSV()" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 rounded-xl text-[11px] font-bold">CSV</button>
+                <button type="button" onclick="exportJSON()" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 rounded-xl text-[11px] font-bold">JSON</button>
+                <label class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 rounded-xl text-[11px] font-bold text-center cursor-pointer">
+                    Importar <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden">
+                </label>
             </div>
 
-            <!-- Subida de captura del correo -->
-            <div>
-                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Captura del correo (opcional)</label>
-                <div id="settle-photo-upload-box">
-                    <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/70 hover:border-cyan-400 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer transition">
-                        <i class="fa-solid fa-camera text-cyan-400"></i>
-                        <span>Subir captura de pantalla del correo</span>
-                        <input type="file" id="settle-photo-file" accept="image/*" onchange="previewSettlementPhoto(event)" class="hidden">
-                    </label>
-                </div>
-                <div id="settle-photo-preview-container" class="hidden mt-2 relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
-                    <img id="settle-photo-preview-img" src="" alt="Captura del correo" class="w-full max-h-48 object-contain">
-                    <button type="button" onclick="removeSettlementPhoto()" class="absolute top-2 right-2 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow transition">
-                        <i class="fa-solid fa-trash-can mr-1"></i> Quitar captura
-                    </button>
-                </div>
+            <form id="change-password-form" onsubmit="handleChangePassword(event)" class="bg-slate-50 dark:bg-slate-950/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                <p class="text-[10px] font-bold uppercase text-slate-400">Cambiar Contraseña</p>
+                <input type="password" id="current-password" required placeholder="Contraseña actual" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none">
+                <input type="password" id="new-password" required placeholder="Nueva contraseña" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none">
+                <input type="password" id="confirm-password" required placeholder="Confirmar nueva contraseña" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none">
+                <button type="submit" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white py-2 rounded-xl text-xs font-bold">Actualizar Contraseña</button>
+            </form>
+
+            <div id="delete-account-section" class="pt-1">
+                <button type="button" id="delete-account-btn" onclick="handleDeleteAccount()" class="w-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 border border-rose-500/30 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-user-xmark"></i> <span>Eliminar mi cuenta</span>
+                </button>
             </div>
 
-            <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none pt-0.5">
-                <input type="checkbox" id="settle-add-to-balance" class="rounded border-slate-500 text-emerald-500 focus:ring-emerald-500">
-                <span>Sumar <b>Total a depositar</b> como ingreso al balance (déjalo desmarcado si ya registraste los adelantos/turnos)</span>
-            </label>
-
-            <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">
-                Guardar Liquidación del Correo
+            <button type="button" onclick="saveSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold shadow transition">
+                Guardar Configuración
             </button>
-        </form>
+        </div>
     </div>
 
-    <!-- HISTORIAL DE TURNOS Y LIQUIDACIONES -->
-    <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700/80 transition-colors duration-300">
-        <div class="flex items-center justify-between mb-3 gap-2">
-            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider">Historial Delivery</h3>
-            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl text-[10px] font-bold">
-                <button type="button" id="del-group-daily" onclick="setDeliveryGroup('daily')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition">Día</button>
-                <button type="button" id="del-group-weekly" onclick="setDeliveryGroup('weekly')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Semana</button>
-                <button type="button" id="del-group-monthly" onclick="setDeliveryGroup('monthly')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Mes</button>
+    <!-- MODAL ADMIN -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-950 text-white border border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-amber-400"><i class="fa-solid fa-shield-halved mr-1.5"></i> Panel de Administración</h3>
+                <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-900 p-2.5 rounded-2xl border border-slate-800">
+                    <p class="text-[10px] text-slate-400">Usuarios</p>
+                    <p id="admin-total-users" class="text-sm font-black text-white">0</p>
+                </div>
+                <div class="bg-slate-900 p-2.5 rounded-2xl border border-slate-800">
+                    <p class="text-[10px] text-slate-400">Activos</p>
+                    <p id="admin-active-users" class="text-sm font-black text-emerald-400">0</p>
+                </div>
+                <div class="bg-slate-900 p-2.5 rounded-2xl border border-slate-800">
+                    <p class="text-[10px] text-slate-400">Suspendidos</p>
+                    <p id="admin-suspended-users" class="text-sm font-black text-rose-400">0</p>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-[10px] font-bold uppercase text-slate-400">Aviso Global</label>
+                <div class="flex gap-2">
+                    <input type="text" id="admin-announcement-input" placeholder="Mensaje para todos los usuarios..." class="flex-1 px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white outline-none">
+                    <button type="button" onclick="saveGlobalAnnouncement()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-3 rounded-xl text-xs font-bold">Publicar</button>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[10px] font-bold uppercase text-slate-400">Directorio de Usuarios</p>
+                <div id="admin-users-list" class="space-y-2 max-h-48 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Cuentas Eliminadas (<span id="admin-deleted-count">0</span>)</p>
+                    <button type="button" onclick="clearDeletedAccountsLog()" class="text-[10px] text-rose-400 hover:underline">Limpiar</button>
+                </div>
+                <div id="admin-deleted-users-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
             </div>
         </div>
-        <div id="delivery-shifts-list" class="space-y-2"></div>
     </div>
-</section>
+
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
